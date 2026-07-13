@@ -111,6 +111,70 @@ describe("source adapters", () => {
     });
     expect(items[0].sourceTags[0].label).toBe("OpenRice");
   });
+
+  it("uses OpenRice listing cards and ignores photo counts and utility links", () => {
+    const html = fixture("openrice-noisy.html");
+    const items = parseOpenRice(html, { fetchedAt });
+
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      title: "Harlan's",
+      area: "Tsim Sha Tsui",
+      location: "Tsim Sha Tsui",
+      priceBand: "$$$",
+      detailsUrl: "https://www.openrice.com/en/hongkong/r-harlans-tsim-sha-tsui-international-fine-dining-r47670/"
+    });
+    expect(items[0].summary).not.toContain("+8.8K");
+  });
+
+  it("parses HKTB reader fallback date and detail-link layout", () => {
+    const items = parseHktb(fixture("hktb-reader.md"), {
+      weekStart: "2026-07-20",
+      weekEnd: "2026-07-26",
+      fetchedAt
+    });
+
+    expect(items).toHaveLength(2);
+    expect(items[1]).toMatchObject({
+      title: "27th Ani-Com & Games Hong Kong 2026",
+      startDate: "2026-07-24",
+      endDate: "2026-07-28",
+      detailsUrl: "https://www.discoverhongkong.com/eng/events/event.id2.ani-com.html"
+    });
+  });
+
+  it("parses LCSD structured event cards", () => {
+    const items = parseLcsd(fixture("lcsd-structured.html"), {
+      weekStart: "2026-07-20",
+      weekEnd: "2026-07-26",
+      fetchedAt
+    });
+
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      title: "International Arts Carnival 2026",
+      startDate: "2026-07-10",
+      endDate: "2026-08-16",
+      detailsUrl: "https://www.hkiac.gov.hk/2026/en/stage.html"
+    });
+  });
+
+  it("parses WestK reader fallback date and venue layout", () => {
+    const items = parseWestK(fixture("westk-reader.md"), {
+      weekStart: "2026-07-20",
+      weekEnd: "2026-07-26",
+      fetchedAt
+    });
+
+    expect(items).toHaveLength(2);
+    expect(items.find((item) => item.title === "Island of Farewell")).toMatchObject({
+      title: "Island of Farewell",
+      startDate: "2026-07-25",
+      endDate: "2026-07-25",
+      location: "Xiqu Centre",
+      detailsUrl: "https://www.westk.hk/en/event/island"
+    });
+  });
 });
 
 function fixture(name: string): string {

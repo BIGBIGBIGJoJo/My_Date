@@ -6,12 +6,12 @@ export default defineConfig({
   fullyParallel: true,
   retries: 0,
   use: {
-    baseURL: "http://127.0.0.1:3210",
+    baseURL: "http://127.0.0.1:1314",
     trace: "on-first-retry"
   },
   webServer: {
-    command: "npm run dev -- --hostname 127.0.0.1 --port 3210",
-    url: "http://127.0.0.1:3210",
+    command: "npm run dev -- --hostname 127.0.0.1",
+    url: "http://127.0.0.1:1314",
     reuseExistingServer: true,
     timeout: 120_000
   },

@@ -1,14 +1,16 @@
 import { CalendarDays, CircleDollarSign, Heart, MapPin, Tag, Ticket, Utensils } from "lucide-react";
 import type { DateItem, Mode } from "../../lib/types";
-import { modeLabels } from "./types";
+import type { Language } from "./i18n";
+import { modeName, ui } from "./i18n";
 import { settingLabel } from "./utils";
 
-export function DateCard({ item, mode, index, onOpen }: { item: DateItem; mode: Mode; index: number; onOpen: () => void }) {
+export function DateCard({ item, mode, index, onOpen, language }: { item: DateItem; mode: Mode; index: number; onOpen: () => void; language: Language }) {
+  const text = ui[language];
   const icon = item.type === "activity" ? <Ticket aria-hidden="true" size={18} /> : <Utensils aria-hidden="true" size={18} />;
   return (
     <article className="date-card" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
       <div className="card-topline">
-        <span className={`type-chip ${item.type}`}>{icon}{item.type === "activity" ? "活動" : "餐廳"}</span>
+        <span className={`type-chip ${item.type}`}>{icon}{item.type === "activity" ? text.activity : text.restaurant}</span>
         <span className="score">{item.scores[mode]}</span>
       </div>
       <h3>{item.title}</h3>
@@ -27,15 +29,15 @@ export function DateCard({ item, mode, index, onOpen }: { item: DateItem; mode: 
           {item.priceBand}
         </span>
       </div>
-      <div className={`mode-tag ${mode}`} aria-label={`${modeLabels[mode].en} recommendation`}>
+      <div className={`mode-tag ${mode}`} aria-label={`${modeName(mode, language)} ${text.recommendation}`}>
         <Heart aria-hidden="true" size={15} />
-        <span>{modeLabels[mode].en}</span>
+        <span>{modeName(mode, language)}</span>
       </div>
       <div className="tag-row">
-        {item.vibeTags.slice(0, 3).map((tag) => (
+          {item.vibeTags.slice(0, 3).map((tag) => (
           <span key={tag}>{tag}</span>
         ))}
-        <span>{settingLabel(item.indoorOutdoor)}</span>
+        <span>{settingLabel(item.indoorOutdoor, language)}</span>
       </div>
       <div className="card-footer">
         <div className="sources">
@@ -47,7 +49,7 @@ export function DateCard({ item, mode, index, onOpen }: { item: DateItem; mode: 
           ))}
         </div>
         <button type="button" onClick={onOpen}>
-          Details
+          {text.openDetails}
         </button>
       </div>
     </article>

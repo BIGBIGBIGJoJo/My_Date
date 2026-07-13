@@ -10,6 +10,26 @@ export type SourceStatusName = "ok" | "empty" | "error";
 
 export type SourceFreshness = "fresh" | "stale" | "unavailable";
 
+export type FieldProvenance = "source" | "inferred" | "unknown";
+
+export type ItemQuality = {
+  completeness: number;
+  fieldConfidence: {
+    date: FieldProvenance;
+    area: FieldProvenance;
+    priceBand: FieldProvenance;
+    indoorOutdoor: FieldProvenance;
+    detailsUrl: FieldProvenance;
+  };
+  warnings: string[];
+};
+
+export type RawItemQuality = {
+  completeness?: number;
+  fieldConfidence?: Partial<ItemQuality["fieldConfidence"]>;
+  warnings?: string[];
+};
+
 export type SourceTag = {
   label: string;
   url: string;
@@ -22,6 +42,7 @@ export type DateItem = {
   titleZh?: string;
   summary: string;
   whyByMode: Record<Mode, string>;
+  whyByModeZh?: Record<Mode, string>;
   dateLabel: string;
   rawDateText?: string;
   startDate?: string;
@@ -35,15 +56,15 @@ export type DateItem = {
   sourceUrl: string;
   detailsUrl?: string;
   fetchedAt: string;
+  quality: ItemQuality;
   scores: Record<Mode, number>;
   scoreBreakdown: ScoreBreakdown;
 };
 
-export type RawDateItem = Omit<DateItem, "id" | "whyByMode" | "scores" | "scoreBreakdown"> & {
+export type RawDateItem = Omit<DateItem, "id" | "whyByMode" | "whyByModeZh" | "quality" | "scores" | "scoreBreakdown"> & {
   id?: string;
   whyByMode?: Partial<Record<Mode, string>>;
-  scores?: Partial<Record<Mode, number>>;
-  sourceConfidence?: number;
+  quality?: RawItemQuality;
 };
 
 export type ScoreBreakdown = {
@@ -51,6 +72,7 @@ export type ScoreBreakdown = {
   logistics: number;
   budgetFit: number;
   sourceConfidence: number;
+  completeness: number;
   freshness: number;
   modeFit: Record<Mode, number>;
 };
@@ -110,13 +132,16 @@ export type WeekData = {
   cache: {
     hit: boolean;
     refreshedAt: string;
+    stale?: boolean;
   };
 };
 
 export type CachedWeekBundle = {
+  schemaVersion?: number;
   weekStart: string;
   weekEnd: string;
   refreshedAt: string;
   items: DateItem[];
+  sourceSnapshots?: Record<string, DateItem[]>;
   statuses: SourceStatus[];
 };

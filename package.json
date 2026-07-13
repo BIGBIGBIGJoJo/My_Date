@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port 1314",
     "build": "next build",
-    "start": "next start",
+    "start": "PORT=1314 node .next/standalone/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "docker:refresh": "curl -fsS -X POST http://127.0.0.1:1314/api/internal/daily-refresh -H \"Authorization: Bearer ${DAILY_REFRESH_TOKEN:-local-compose-refresh-token}\""
   },
   "dependencies": {
     "cheerio": "^1.1.2",

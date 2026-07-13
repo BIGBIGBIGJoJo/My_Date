@@ -1,5 +1,7 @@
 import { CalendarDays, Loader2, RefreshCcw } from "lucide-react";
 import Image from "next/image";
+import type { Language } from "./i18n";
+import { ui } from "./i18n";
 import { formatRangeLabel } from "./utils";
 
 const HERO_IMAGE_URL =
@@ -10,45 +12,58 @@ export function Hero({
   refreshing,
   setWeekStart,
   weekEnd,
-  weekStart
+  weekStart,
+  language,
+  setLanguage
 }: {
   onRefresh: () => Promise<void>;
   refreshing: boolean;
   setWeekStart: (weekStart: string) => void;
   weekEnd: string;
   weekStart: string;
+  language: Language;
+  setLanguage: (language: Language) => void;
 }) {
+  const text = ui[language];
+  const nextLanguage: Language = language === "en" ? "zh" : "en";
   return (
     <header className="hero">
       <div className="hero-copy">
-        <p className="eyebrow">香港情侶週報 / HK Couples Weekly</p>
-        <h1>下週約會，一頁揀好。</h1>
+        <p className="eyebrow">{text.heroEyebrow}</p>
+        <h1>{text.heroTitle}</h1>
         <p className="lede">
-          Real-source activities and date-night restaurants for {formatRangeLabel(weekStart, weekEnd)}.
-          每張卡都保留來源標籤和原文連結。
+          {text.heroLede} {formatRangeLabel(weekStart, weekEnd, language)}. {text.heroSourceNote}
         </p>
-        <div className="hero-actions" aria-label="Weekly controls">
+        <div className="hero-actions" aria-label={text.weeklyControls}>
           <label className="week-control">
             <CalendarDays aria-hidden="true" size={18} />
-            <span>Week</span>
+            <span>{text.week}</span>
             <input type="date" value={weekStart} onChange={(event) => setWeekStart(event.target.value)} />
           </label>
           <button className="icon-button" type="button" onClick={onRefresh} disabled={refreshing}>
             {refreshing ? <Loader2 className="spin" aria-hidden="true" size={17} /> : <RefreshCcw aria-hidden="true" size={17} />}
-            <span>Refresh</span>
+            <span>{refreshing ? text.refreshing : text.refresh}</span>
+          </button>
+          <button
+            className="language-toggle"
+            type="button"
+            aria-label={`${text.languageLabel}: ${text.switchLanguage}`}
+            onClick={() => setLanguage(nextLanguage)}
+          >
+            {text.switchLanguage}
           </button>
         </div>
       </div>
       <figure className="hero-photo">
         <Image
           src={HERO_IMAGE_URL}
-          alt="Victoria Harbour skyline at night from Victoria Peak"
+          alt={text.photoAlt}
           width={720}
           height={520}
           unoptimized
           priority
         />
-        <figcaption>Victoria Peak panorama via Wikimedia Commons</figcaption>
+        <figcaption>{text.photoCredit}</figcaption>
       </figure>
     </header>
   );

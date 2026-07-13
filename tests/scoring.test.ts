@@ -9,8 +9,7 @@ describe("recommendation scoring", () => {
     const singleSource = finalizeItem(
       rawItem({
         title: "Central Wine Bar",
-        sourceTags: [{ label: "Guide A", url: "https://example.com/a" }],
-        scores: { premium: 90 }
+        sourceTags: [{ label: "Guide A", url: "https://example.com/a" }]
       })
     );
     const multiSource = finalizeItem(
@@ -19,8 +18,7 @@ describe("recommendation scoring", () => {
         sourceTags: [
           { label: "Guide A", url: "https://example.com/a" },
           { label: "Guide B", url: "https://example.com/b" }
-        ],
-        scores: { premium: 90 }
+        ]
       })
     );
 
@@ -33,8 +31,7 @@ describe("recommendation scoring", () => {
         rawItem({
           title: `Premium Restaurant ${index + 1}`,
           type: "restaurant",
-          priceBand: "$$$$",
-          scores: { premium: 96 }
+          priceBand: "$$$$"
         })
       )
     );
@@ -43,7 +40,6 @@ describe("recommendation scoring", () => {
         title: "Harbour Gallery Walk",
         type: "activity",
         priceBand: "free",
-        scores: { premium: 60 }
       })
     );
 

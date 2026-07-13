@@ -68,6 +68,16 @@ export function parseFoodie(html: string, context: Pick<FetchContext, "fetchedAt
       sourceUrl: FOODIE_URL,
       detailsUrl: linkCandidates.find((href) => !href.includes("afoodieworld.com")) ?? linkCandidates[0] ?? FOODIE_URL,
       fetchedAt: context.fetchedAt,
+      quality: {
+        fieldConfidence: {
+          date: "unknown",
+          area: "inferred",
+          priceBand: "inferred",
+          indoorOutdoor: "inferred",
+          detailsUrl: linkCandidates.length > 0 ? "source" : "unknown"
+        },
+        warnings: ["Foodie guide does not provide a dated listing window."]
+      },
       whyByMode: {
         balanced: "Balanced pick: a current curated restaurant with enough food story for a relaxed date conversation.",
         premium: "Premium pick: prioritized when the guide signals tasting menus, polished service, hotels, wine, or fine dining.",

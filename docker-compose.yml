@@ -1,0 +1,13 @@
+services:
+  date-app:
+    build: .
+    ports:
+      - "1314:1314"
+    environment:
+      DAILY_REFRESH_TOKEN: local-compose-refresh-token
+    volumes:
+      - date-app-cache:/app/.cache/date-app
+    restart: unless-stopped
+
+volumes:
+  date-app-cache:

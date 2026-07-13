@@ -83,6 +83,15 @@ export function overlapsWeek(
   return start <= weekEnd && end >= weekStart;
 }
 
+export function isValidIsoDate(value: string | undefined): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 export function parseActivityDateRange(
   text: string,
   defaultYear = new Date().getFullYear()
@@ -102,6 +111,21 @@ export function parseActivityDateRange(
       ? toIso(Number(numeric[6]), Number(numeric[5]), Number(numeric[4]))
       : startDate;
     return { startDate, endDate };
+  }
+
+  const fullDateRange = normalized.match(
+    /(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\s+(\d{4})\s*(?:to|-)\s*(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)?\s*(\d{4})?/
+  );
+  if (fullDateRange) {
+    const startMonth = monthIndex[fullDateRange[2].toLowerCase()];
+    const endMonth = monthIndex[(fullDateRange[5] ?? fullDateRange[2]).toLowerCase()];
+    const endYear = Number(fullDateRange[6] ?? fullDateRange[3]);
+    if (startMonth && endMonth) {
+      return {
+        startDate: toIso(Number(fullDateRange[3]), startMonth, Number(fullDateRange[1])),
+        endDate: toIso(endYear, endMonth, Number(fullDateRange[4]))
+      };
+    }
   }
 
   const dayMonthRange = normalized.match(

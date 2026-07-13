@@ -1,6 +1,8 @@
-import { Search, SlidersHorizontal, Sparkles, Ticket, Utensils, X } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal, Sparkles, Ticket, Utensils, X } from "lucide-react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { IndoorOutdoor, Mode } from "../../lib/types";
+import type { Language } from "./i18n";
+import { modeHelper, modeName, ui } from "./i18n";
 import { blankFilters, modeLabels, type Filters, type Tab } from "./types";
 import { settingLabel } from "./utils";
 
@@ -21,7 +23,8 @@ export function ControlsPanel({
   setFilters,
   setMode,
   setTab,
-  tab
+  tab,
+  language
 }: {
   counts: Record<Tab, number>;
   days: Array<{ iso: string; label: string }>;
@@ -32,38 +35,40 @@ export function ControlsPanel({
   setMode: (mode: Mode) => void;
   setTab: (tab: Tab) => void;
   tab: Tab;
+  language: Language;
 }) {
   const activeFilterCount = getActiveFilterCount(filters);
+  const text = ui[language];
 
   return (
-    <section className="control-band" aria-label="Recommendation controls">
+    <section className="control-band" aria-label={text.priority}>
       <div className="control-top">
-        <ModeSelector mode={mode} setMode={setMode} />
+        <ModeSelector mode={mode} setMode={setMode} language={language} />
         <label className="search-field compact">
           <Search aria-hidden="true" size={17} />
-          <span className="sr-only">Search</span>
+          <span className="sr-only">{text.search}</span>
           <input
             value={filters.query}
             onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
-            placeholder="Search vibe, area, place..."
+            placeholder={text.searchPlaceholder}
           />
         </label>
       </div>
 
-      <div className="tabs" role="tablist" aria-label="Result type">
-        <TabButton active={tab === "all"} count={counts.all} icon={<Sparkles size={16} />} label="全部 All" onClick={() => setTab("all")} />
+      <div className="tabs" role="tablist" aria-label={text.resultType}>
+        <TabButton active={tab === "all"} count={counts.all} icon={<Sparkles size={16} />} label={text.all} onClick={() => setTab("all")} />
         <TabButton
           active={tab === "activity"}
           count={counts.activity}
           icon={<Ticket size={16} />}
-          label="活動 Activities"
+          label={text.activities}
           onClick={() => setTab("activity")}
         />
         <TabButton
           active={tab === "restaurant"}
           count={counts.restaurant}
           icon={<Utensils size={16} />}
-          label="餐廳 Restaurants"
+          label={text.restaurants}
           onClick={() => setTab("restaurant")}
         />
       </div>
@@ -72,53 +77,56 @@ export function ControlsPanel({
         <summary>
           <span>
             <SlidersHorizontal aria-hidden="true" size={16} />
-            Filters / 篩選
+            {text.filters}
           </span>
-          <strong>{activeFilterCount > 0 ? `${activeFilterCount} active` : "Optional"}</strong>
+          <span className="filter-summary-status">
+            {activeFilterCount > 0 ? <strong>{activeFilterCount} {text.active}</strong> : null}
+            <ChevronDown className="filter-chevron" aria-hidden="true" size={18} />
+          </span>
         </summary>
-        <div className="filters" aria-label="Filters">
+        <div className="filters" aria-label={text.filterOptions}>
           <FilterSelect
-            label="日期 Date"
+            label={text.date}
             value={filters.day}
             onChange={(value) => setFilters((current) => ({ ...current, day: value }))}
-            options={[{ value: "all", label: "All dates" }, ...days.map((day) => ({ value: day.iso, label: day.label }))]}
+            options={[{ value: "all", label: text.allDates }, ...days.map((day) => ({ value: day.iso, label: day.label }))]}
           />
           <FilterSelect
-            label="地區 Area"
+            label={text.area}
             value={filters.area}
             onChange={(value) => setFilters((current) => ({ ...current, area: value }))}
-            options={[{ value: "all", label: "All areas" }, ...filterOptions.areas.map((area) => ({ value: area, label: area }))]}
+            options={[{ value: "all", label: text.allAreas }, ...filterOptions.areas.map((area) => ({ value: area, label: area }))]}
           />
           <FilterSelect
-            label="預算 Budget"
+            label={text.budget}
             value={filters.priceBand}
             onChange={(value) => setFilters((current) => ({ ...current, priceBand: value }))}
-            options={[{ value: "all", label: "All budgets" }, ...filterOptions.priceBands.map((band) => ({ value: band, label: band }))]}
+            options={[{ value: "all", label: text.allBudgets }, ...filterOptions.priceBands.map((band) => ({ value: band, label: band }))]}
           />
           <FilterSelect
-            label="氛圍 Vibe"
+            label={text.vibe}
             value={filters.vibe}
             onChange={(value) => setFilters((current) => ({ ...current, vibe: value }))}
-            options={[{ value: "all", label: "All vibes" }, ...filterOptions.vibes.map((vibe) => ({ value: vibe, label: vibe }))]}
+            options={[{ value: "all", label: text.allVibes }, ...filterOptions.vibes.map((vibe) => ({ value: vibe, label: vibe }))]}
           />
           <FilterSelect
-            label="場景 Setting"
+            label={text.setting}
             value={filters.indoorOutdoor}
             onChange={(value) => setFilters((current) => ({ ...current, indoorOutdoor: value }))}
             options={[
-              { value: "all", label: "Indoor / outdoor" },
-              ...filterOptions.indoorOutdoor.map((value) => ({ value, label: settingLabel(value as IndoorOutdoor) }))
+              { value: "all", label: text.indoorOutdoor },
+              ...filterOptions.indoorOutdoor.map((value) => ({ value, label: settingLabel(value as IndoorOutdoor, language) }))
             ]}
           />
           <FilterSelect
-            label="來源 Source"
+            label={text.source}
             value={filters.source}
             onChange={(value) => setFilters((current) => ({ ...current, source: value }))}
-            options={[{ value: "all", label: "All sources" }, ...filterOptions.sources.map((source) => ({ value: source, label: source }))]}
+            options={[{ value: "all", label: text.allSources }, ...filterOptions.sources.map((source) => ({ value: source, label: source }))]}
           />
           <button className="clear-button" type="button" onClick={() => setFilters(blankFilters)} disabled={activeFilterCount === 0}>
             <X aria-hidden="true" size={16} />
-            Clear
+            {text.clear}
           </button>
         </div>
       </details>
@@ -126,15 +134,16 @@ export function ControlsPanel({
   );
 }
 
-function ModeSelector({ mode, setMode }: { mode: Mode; setMode: (mode: Mode) => void }) {
+function ModeSelector({ mode, setMode, language }: { mode: Mode; setMode: (mode: Mode) => void; language: Language }) {
+  const text = ui[language];
   return (
     <div className="mode-compact">
       <div>
-        <p className="section-kicker">Priority / 排序模式</p>
-        <h2>{modeLabels[mode].zh}</h2>
-        <p>{modeLabels[mode].helper}</p>
+        <p className="section-kicker">{text.priority}</p>
+        <h2>{modeName(mode, language)}</h2>
+        <p>{modeHelper(mode, language)}</p>
       </div>
-      <div className="segmented" role="group" aria-label="Recommendation mode">
+      <div className="segmented" role="group" aria-label={text.recommendationMode}>
         {(Object.keys(modeLabels) as Mode[]).map((modeOption) => (
           <button
             key={modeOption}
@@ -143,8 +152,8 @@ function ModeSelector({ mode, setMode }: { mode: Mode; setMode: (mode: Mode) => 
             aria-pressed={mode === modeOption}
             onClick={() => setMode(modeOption)}
           >
-            <span>{modeLabels[modeOption].zh}</span>
-            <small>{modeLabels[modeOption].en}</small>
+            <span>{modeName(modeOption, language)}</span>
+            <small>{language === "zh" ? modeLabels[modeOption].en : modeLabels[modeOption].zh}</small>
           </button>
         ))}
       </div>

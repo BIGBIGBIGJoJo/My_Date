@@ -66,7 +66,17 @@ export function parseBrandHk(html: string, context: Pick<FetchContext, "weekStar
       sourceTags: [{ label: "BrandHK", url: BRANDHK_URL }],
       sourceUrl: BRANDHK_URL,
       detailsUrl,
-      fetchedAt: context.fetchedAt
+      fetchedAt: context.fetchedAt,
+      quality: {
+        fieldConfidence: {
+          date: "source",
+          area: location ? "source" : "unknown",
+          priceBand: "inferred",
+          indoorOutdoor: "inferred",
+          detailsUrl: detailsUrl !== BRANDHK_URL ? "source" : "unknown"
+        },
+        warnings: location ? [] : ["BrandHK listing has no explicit location."]
+      }
     });
   });
 

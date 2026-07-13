@@ -78,7 +78,9 @@ export function absoluteUrl(url: string | undefined, baseUrl: string): string | 
 
 export function inferArea(text: string): string {
   const lowered = text.toLowerCase();
-  const found = hkAreas.find((area) => lowered.includes(area.toLowerCase()));
+  const found = [...hkAreas]
+    .sort((left, right) => right.length - left.length)
+    .find((area) => new RegExp(`\\b${area.replace(/ /g, "\\s+")}\\b`, "i").test(lowered));
   return found ?? "Hong Kong";
 }
 
@@ -119,7 +121,7 @@ export function inferPriceBand(text: string, type: "activity" | "restaurant"): P
   if (/(michelin|tasting menu|hotel|fine[- ]dining|omakase|steakhouse|mandarin oriental|four seasons|rosewood)/i.test(lowered)) {
     return "$$$$";
   }
-  if (/(wine|french|cocktail|central|landmark|tai kwun|k11|harbour|skyline)/i.test(lowered)) {
+  if (/(wine|french|cocktail|omakase|steakhouse|landmark)/i.test(lowered)) {
     return type === "restaurant" ? "$$$" : "$$";
   }
   if (/(casual|dim sum|market|festival|street|park|museum|gallery)/i.test(lowered)) {

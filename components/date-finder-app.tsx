@@ -1,7 +1,7 @@
 "use client";
 
 import { Info, Loader2, SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { addDaysIso } from "../lib/date";
 import type { DateItem, Mode } from "../lib/types";
 import { ControlsPanel } from "./date-finder/controls-panel";
@@ -9,7 +9,9 @@ import { DateCard } from "./date-finder/date-card";
 import { DetailsPanel } from "./date-finder/details-panel";
 import { Hero } from "./date-finder/hero";
 import { SourceStatusPanel } from "./date-finder/source-status-panel";
-import { blankFilters, modeLabels, type Filters, type Tab } from "./date-finder/types";
+import { blankFilters, type Filters, type Tab } from "./date-finder/types";
+import type { Language } from "./date-finder/i18n";
+import { modeName, ui } from "./date-finder/i18n";
 import { useWeekData } from "./date-finder/use-week-data";
 import { buildFilterOptions, formatDayLabel, itemOverlapsDay } from "./date-finder/utils";
 
@@ -25,11 +27,17 @@ export function DateFinderApp({
   const [weekStart, setWeekStartState] = useState(defaultWeekStart);
   const [filters, setFilters] = useState<Filters>(blankFilters);
   const [selected, setSelected] = useState<DateItem | undefined>();
+  const [language, setLanguage] = useState<Language>("en");
+  const text = ui[language];
   const { data, error, loading, refreshWeek, refreshing, weekEnd } = useWeekData({
     defaultWeekEnd,
     mode,
     weekStart
   });
+
+  useEffect(() => {
+    document.documentElement.lang = language === "zh" ? "zh-Hant-HK" : "en-HK";
+  }, [language]);
 
   const items = useMemo(() => data?.items ?? [], [data?.items]);
   const filterOptions = useMemo(() => buildFilterOptions(items), [items]);
@@ -37,9 +45,9 @@ export function DateFinderApp({
     () =>
       Array.from({ length: 7 }, (_, index) => {
         const iso = addDaysIso(weekStart, index);
-        return { iso, label: formatDayLabel(iso) };
+        return { iso, label: formatDayLabel(iso, language) };
       }),
-    [weekStart]
+    [language, weekStart]
   );
 
   const visibleItems = useMemo(() => {
@@ -79,10 +87,18 @@ export function DateFinderApp({
   return (
     <>
       <a className="skip-link" href="#results">
-        Skip to recommendations
+        {text.skipToRecommendations}
       </a>
       <div className="shell">
-        <Hero onRefresh={refreshWeek} refreshing={refreshing} setWeekStart={setWeekStart} weekEnd={weekEnd} weekStart={weekStart} />
+        <Hero
+          language={language}
+          onRefresh={refreshWeek}
+          refreshing={refreshing}
+          setLanguage={setLanguage}
+          setWeekStart={setWeekStart}
+          weekEnd={weekEnd}
+          weekStart={weekStart}
+        />
 
         <main id="results" className="workspace">
           <ControlsPanel
@@ -95,26 +111,27 @@ export function DateFinderApp({
             setMode={setMode}
             setTab={setTab}
             tab={tab}
+            language={language}
           />
 
-          <SourceStatusPanel data={data} />
+          <SourceStatusPanel data={data} language={language} />
 
           {error ? (
             <div className="notice error" role="alert">
               <Info aria-hidden="true" size={18} />
-              <span>{error}</span>
+              <span>{text.errorPrefix}: {error}</span>
             </div>
           ) : null}
 
           <section className="result-header" aria-live="polite">
             <div>
-              <p className="section-kicker">Recommendations / 推介</p>
-              <h2>{loading ? "Loading real-source picks..." : `${visibleItems.length} listings for ${modeLabels[mode].en}`}</h2>
+              <p className="section-kicker">{text.recommendations}</p>
+              <h2>{loading ? text.loadingPicks : `${visibleItems.length} ${text.listingsFor} ${modeName(mode, language)}`}</h2>
             </div>
             <div className="legend">
               <span>
                 <SlidersHorizontal aria-hidden="true" size={15} />
-                Score shown is mode-specific
+                  {text.scoreLegend}
               </span>
             </div>
           </section>
@@ -122,24 +139,24 @@ export function DateFinderApp({
           {loading ? (
             <div className="loading-state">
               <Loader2 className="spin" aria-hidden="true" size={28} />
-              <span>Browsing trusted HK sources...</span>
+              <span>{text.browsingSources}</span>
             </div>
           ) : visibleItems.length === 0 ? (
             <div className="empty-state">
-              <h3>沒有符合條件的結果 / No matching listings</h3>
-              <p>Try clearing filters, switching mode, or refreshing the week. Empty sources are reported above instead of guessed.</p>
+              <h3>{text.emptyTitle}</h3>
+              <p>{text.emptyDescription}</p>
             </div>
           ) : (
             <div className="result-grid">
               {visibleItems.map((item, index) => (
-                <DateCard key={item.id} item={item} mode={mode} index={index} onOpen={() => setSelected(item)} />
+                <DateCard key={item.id} item={item} mode={mode} index={index} language={language} onOpen={() => setSelected(item)} />
               ))}
             </div>
           )}
         </main>
       </div>
 
-      {selected ? <DetailsPanel item={selected} mode={mode} onClose={() => setSelected(undefined)} /> : null}
+      {selected ? <DetailsPanel item={selected} mode={mode} language={language} onClose={() => setSelected(undefined)} /> : null}
     </>
   );
 }

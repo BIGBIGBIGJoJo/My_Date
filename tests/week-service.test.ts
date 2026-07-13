@@ -173,7 +173,8 @@ describe("week service", () => {
       weekStart: "2026-06-22",
       weekEnd: "2026-06-28",
       adapters,
-      cacheStore
+      cacheStore,
+      now: () => new Date("2026-06-15T08:00:00.000Z")
     });
 
     expect(bundle.statuses[0]).toMatchObject({
@@ -187,6 +188,63 @@ describe("week service", () => {
       status: "error",
       consecutiveFailures: 1
     });
+  });
+
+  it("retains a recent source snapshot when the source fails", async () => {
+    const previousItem = finalizeItem({
+      type: "activity",
+      title: "Cached Harbour Concert",
+      summary: "A dated outdoor concert.",
+      dateLabel: "Jun 27",
+      startDate: "2026-06-27",
+      endDate: "2026-06-27",
+      area: "Central",
+      priceBand: "free",
+      indoorOutdoor: "outdoor",
+      vibeTags: ["performance"],
+      sourceTags: [{ label: "Recovering Source", url: "https://example.com/recovering" }],
+      sourceUrl: "https://example.com/recovering",
+      fetchedAt: "2026-06-14T08:00:00.000Z"
+    });
+    const cacheStore = createMemoryCache({
+      schemaVersion: 2,
+      weekStart: "2026-06-22",
+      weekEnd: "2026-06-28",
+      refreshedAt: "2026-06-14T08:00:00.000Z",
+      items: [previousItem],
+      sourceSnapshots: { "Recovering Source": [previousItem] },
+      statuses: []
+    }, [
+      {
+        source: "Recovering Source",
+        url: "https://example.com/recovering",
+        status: "ok",
+        lastCheckedAt: "2026-06-14T08:00:00.000Z",
+        lastSuccessAt: "2026-06-14T08:00:00.000Z",
+        lastCount: 1,
+        consecutiveFailures: 0
+      }
+    ]);
+
+    const bundle = await refreshWeekBundle({
+      weekStart: "2026-06-22",
+      weekEnd: "2026-06-28",
+      cacheStore,
+      adapters: [
+        {
+          name: "Recovering Source",
+          url: "https://example.com/recovering",
+          type: "activity",
+          async fetchItems() {
+            throw new Error("blocked");
+          }
+        }
+      ],
+      now: () => new Date("2026-06-15T08:00:00.000Z")
+    });
+
+    expect(bundle.items[0].title).toBe("Cached Harbour Concert");
+    expect(bundle.statuses[0].freshness).toBe("stale");
   });
 });
 

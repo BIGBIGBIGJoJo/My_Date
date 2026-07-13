@@ -22,6 +22,11 @@ const mockPayload = {
         premium: "Premium pick: pair it with a harbour-view dinner.",
         budget: "Budget pick: public harbour viewing keeps the spend low."
       },
+      whyByModeZh: {
+        balanced: "平衡選擇：海港氣氛有活力，亦方便聊天。",
+        premium: "高質選擇：可配搭海景晚餐。",
+        budget: "輕預算選擇：公開海旁觀賞，消費較低。"
+      },
       dateLabel: "Jun 27 - Jun 28",
       startDate: "2026-06-27",
       endDate: "2026-06-28",
@@ -35,11 +40,17 @@ const mockPayload = {
       detailsUrl: "https://example.com/dragon",
       fetchedAt: "2026-06-15T08:00:00.000Z",
       scores: { balanced: 88, premium: 70, budget: 94 },
+      quality: {
+        completeness: 96,
+        fieldConfidence: { date: "source", area: "source", priceBand: "inferred", indoorOutdoor: "inferred", detailsUrl: "source" },
+        warnings: []
+      },
       scoreBreakdown: {
         romanceFit: 86,
         logistics: 88,
         budgetFit: 96,
         sourceConfidence: 78,
+        completeness: 96,
         freshness: 100,
         modeFit: { balanced: 88, premium: 70, budget: 94 }
       }
@@ -54,6 +65,11 @@ const mockPayload = {
         premium: "Premium pick: tasting menu and fine-dining cues.",
         budget: "Budget pick: less budget-friendly than casual dim sum."
       },
+      whyByModeZh: {
+        balanced: "平衡選擇：餐飲故事豐富，環境寧靜。",
+        premium: "高質選擇：品嚐菜單及精緻餐飲體驗。",
+        budget: "輕預算選擇：相比休閒點心，預算要求較高。"
+      },
       dateLabel: "Weekly dining pick",
       area: "Causeway Bay",
       location: "Causeway Bay",
@@ -65,11 +81,17 @@ const mockPayload = {
       detailsUrl: "https://example.com/roganic",
       fetchedAt: "2026-06-15T08:00:00.000Z",
       scores: { balanced: 76, premium: 96, budget: 44 },
+      quality: {
+        completeness: 90,
+        fieldConfidence: { date: "unknown", area: "inferred", priceBand: "inferred", indoorOutdoor: "inferred", detailsUrl: "source" },
+        warnings: []
+      },
       scoreBreakdown: {
         romanceFit: 94,
         logistics: 76,
         budgetFit: 42,
         sourceConfidence: 80,
+        completeness: 90,
         freshness: 100,
         modeFit: { balanced: 76, premium: 96, budget: 44 }
       }
@@ -89,6 +111,8 @@ test.beforeEach(async ({ page }) => {
 test("renders filters, source tags, and details panel", async ({ page }) => {
   await page.goto("/");
 
+  await expect(page.getByRole("button", { name: /繁中/ })).toBeVisible();
+  await page.getByRole("button", { name: /繁中/ }).click();
   await expect(page.getByRole("heading", { name: /下週約會/ })).toBeVisible();
   await expect(page.getByRole("tab", { name: /活動/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "BrandHK", exact: true })).toBeVisible();
@@ -97,17 +121,17 @@ test("renders filters, source tags, and details panel", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "高質浪漫" })).toBeVisible();
   await expect(page.getByText("Premium").first()).toBeVisible();
 
-  await page.getByText(/Filters \/ 篩選/).click();
-  await expect(page.getByLabel("地區 Area")).toBeVisible();
-  await page.getByLabel("地區 Area").selectOption("Causeway Bay");
+  await page.getByText("篩選").click();
+  await expect(page.getByLabel("地區")).toBeVisible();
+  await page.getByLabel("地區").selectOption("Causeway Bay");
   await expect(page.getByRole("heading", { name: "Roganic" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Dragon Boat/ })).toHaveCount(0);
 
-  await page.getByText(/Sources \/ 資料來源/).click();
+  await page.getByText("資料來源").click();
   await expect(page.getByRole("link", { name: /OpenRice Romantic Dining/ })).toBeVisible();
 
-  await page.getByRole("button", { name: "Details" }).click();
+  await page.getByRole("button", { name: /開啟詳情/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByText(/Romance 94/)).toBeVisible();
-  await expect(page.getByRole("link", { name: /Source: Foodie HK/ })).toBeVisible();
+  await expect(page.getByText(/高質選擇/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /來源: Foodie HK/ })).toBeVisible();
 });
